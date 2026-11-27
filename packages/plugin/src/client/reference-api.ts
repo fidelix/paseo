@@ -19,6 +19,10 @@ export interface PluginProjectHandle {
       source?: PaseoWorkspaceCreateOptions["source"];
     },
   ): Promise<PaseoWorkspaceHandle>;
+  /** `null` restores the name derived from the project directory. */
+  rename(name: string | null): Promise<{ customName: string | null }>;
+  /** Archives the project's active workspaces and removes it from Paseo; files on disk are left alone. */
+  remove(): Promise<{ removedWorkspaceIds: string[] }>;
 }
 export interface PluginTerminalHandle extends PaseoTerminalHandle {
   focus(): void;
@@ -77,6 +81,8 @@ export function createPluginReferenceApi(input: {
         const source = options.source ?? { kind: "directory", path: snapshot.rootPath };
         return input.resolveHost(ref.hostId).workspaces.create({ ...options, source });
       },
+      rename: (name) => input.resolveHost(ref.hostId).projects.rename(ref.id, name),
+      remove: () => input.resolveHost(ref.hostId).projects.remove(ref.id),
     };
   }
   return Object.assign(paseo, {

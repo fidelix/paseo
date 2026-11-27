@@ -150,11 +150,16 @@ await paseo.workspaces.ref(workspaceRef).setLabel("Later", { assigned: true });
 await paseo.workspaces.ref(workspaceRef).setLabel("Inbox", { assigned: false });
 paseo.projects.ref(projectRef).open();
 await paseo.projects.ref(projectRef).createWorkspace();
+await paseo.projects.ref(projectRef).rename("Billing");
+await paseo.projects.ref(projectRef).remove();
 paseo.terminals.ref(terminalRef).focus();
 await paseo.terminals.ref(terminalRef).kill();
 ```
 
-Workspace and agent handles retain their existing methods. Assigning a new label creates it;
+`rename(null)` restores the name derived from the project directory. `remove()` archives the
+project's active workspaces and removes the project from Paseo without changing files on disk;
+ask the user to confirm before calling it. Both require the app at Paseo 0.19. Workspace and agent
+handles retain their existing methods. Assigning a new label creates it;
 assigning an existing label keeps its color. The label-folder example adds the destination
 before removing the source, so a failed assignment preserves the original folder. It owns the
 move gesture and error display.

@@ -376,6 +376,79 @@ test("project actions list registered projects through the existing RPC", async 
   await client.close();
 });
 
+test("project actions rename a project through the existing RPC", async () => {
+  const { client, ws } = await connectClient();
+
+  const renamePromise = client.projects.rename("project_sdk", "Renamed SDK", "project-rename");
+  expect(parseSentSessionMessage(ws.sent.at(-1))).toMatchObject({
+    type: "project.rename.request",
+    requestId: "project-rename",
+    projectId: "project_sdk",
+    customName: "Renamed SDK",
+  });
+  ws.message(
+    sessionMessage({
+      type: "project.rename.response",
+      payload: {
+        requestId: "project-rename",
+        projectId: "project_sdk",
+        accepted: true,
+        customName: "Renamed SDK",
+        error: null,
+      },
+    }),
+  );
+  await expect(renamePromise).resolves.toEqual({ customName: "Renamed SDK" });
+
+  const resetPromise = client.projects.rename("project_sdk", null, "project-reset");
+  expect(parseSentSessionMessage(ws.sent.at(-1))).toMatchObject({
+    type: "project.rename.request",
+    projectId: "project_sdk",
+    customName: null,
+  });
+  ws.message(
+    sessionMessage({
+      type: "project.rename.response",
+      payload: {
+        requestId: "project-reset",
+        projectId: "project_sdk",
+        accepted: false,
+        customName: null,
+        error: "Project not found",
+      },
+    }),
+  );
+  await expect(resetPromise).rejects.toThrow("Project not found");
+  await client.close();
+});
+
+test("project actions remove a project through the existing RPC", async () => {
+  const { client, ws } = await connectClient();
+
+  const removePromise = client.projects.remove("project_sdk", "project-remove");
+  expect(parseSentSessionMessage(ws.sent.at(-1))).toMatchObject({
+    type: "project.remove.request",
+    requestId: "project-remove",
+    projectId: "project_sdk",
+  });
+  ws.message(
+    sessionMessage({
+      type: "project.remove.response",
+      payload: {
+        requestId: "project-remove",
+        projectId: "project_sdk",
+        accepted: true,
+        removedWorkspaceIds: ["workspace_a", "workspace_b"],
+        error: null,
+      },
+    }),
+  );
+  await expect(removePromise).resolves.toEqual({
+    removedWorkspaceIds: ["workspace_a", "workspace_b"],
+  });
+  await client.close();
+});
+
 test("project actions subscribe to existing project updates", async () => {
   const { client, ws } = await connectClient();
   const updates: string[] = [];

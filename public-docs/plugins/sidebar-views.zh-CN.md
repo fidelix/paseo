@@ -111,11 +111,13 @@ await paseo.workspaces.ref(workspaceRef).setLabel("Later", { assigned: true });
 await paseo.workspaces.ref(workspaceRef).setLabel("Inbox", { assigned: false });
 paseo.projects.ref(projectRef).open();
 await paseo.projects.ref(projectRef).createWorkspace();
+await paseo.projects.ref(projectRef).rename("Billing");
+await paseo.projects.ref(projectRef).remove();
 paseo.terminals.ref(terminalRef).focus();
 await paseo.terminals.ref(terminalRef).kill();
 ```
 
-工作区和 Agent 句柄保留现有方法。分配新标签会创建该标签；分配已有标签会保留其颜色。标签文件夹示例先添加目标标签，再移除源标签，因此分配失败时仍保留原文件夹。插件负责移动手势和错误显示。
+`rename(null)` 会恢复根据项目目录得出的名称。`remove()` 会归档项目的活动工作区，并从 Paseo 中移除该项目，但不会改变磁盘上的文件；调用前请让用户确认。两者都要求 App 为 Paseo 0.19。工作区和 Agent 句柄保留现有方法。分配新标签会创建该标签；分配已有标签会保留其颜色。标签文件夹示例先添加目标标签，再移除源标签，因此分配失败时仍保留原文件夹。插件负责移动手势和错误显示。
 
 ## 在设备上保存布局选择 {#keep-layout-choices-on-the-device}
 

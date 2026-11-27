@@ -124,10 +124,12 @@ workspace the call creates is background too. With a `parent` and no value, the 
 
 ## `client.projects`
 
-| Method               | Result                   | Behavior                                                                                       |
-| -------------------- | ------------------------ | ---------------------------------------------------------------------------------------------- |
-| `list(options?)`     | `PaseoProjectListResult` | Lists every registered project, including projects with no active workspaces.                  |
-| `subscribe(handler)` | Unsubscribe function     | Requests future project updates; unsubscribe releases demand. `list()` supplies initial state. |
+| Method                                | Result                    | Behavior                                                                                           |
+| ------------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------- |
+| `list(options?)`                      | `PaseoProjectListResult`  | Lists every registered project, including projects with no active workspaces.                      |
+| `rename(projectId, name, requestId?)` | `{ customName }`          | Sets the project's display name. Pass `null` to restore the name derived from its directory.       |
+| `remove(projectId, requestId?)`       | `{ removedWorkspaceIds }` | Archives the project's active workspaces and removes it from Paseo. Files on disk are not changed. |
+| `subscribe(handler)`                  | Unsubscribe function      | Requests future project updates; unsubscribe releases demand. `list()` supplies initial state.     |
 
 See [events](./events.md#follow-provider-catalog-changes) for explicit event observation and cleanup.
 

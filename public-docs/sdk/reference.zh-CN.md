@@ -120,10 +120,12 @@ nav: API 参考
 
 ## `client.projects` {#clientprojects}
 
-| 方法                 | 结果                     | 行为                                                                   |
-| -------------------- | ------------------------ | ---------------------------------------------------------------------- |
-| `list(options?)`     | `PaseoProjectListResult` | 列出每个已注册的项目，包括没有活动工作区的项目。                       |
-| `subscribe(handler)` | 取消订阅函数             | 请求之后的项目更新；取消订阅会释放这项需求。初始状态由 `list()` 提供。 |
+| 方法                                  | 结果                      | 行为                                                                   |
+| ------------------------------------- | ------------------------- | ---------------------------------------------------------------------- |
+| `list(options?)`                      | `PaseoProjectListResult`  | 列出每个已注册的项目，包括没有活动工作区的项目。                       |
+| `rename(projectId, name, requestId?)` | `{ customName }`          | 设置项目的显示名称。传入 `null` 会恢复根据目录得出的名称。             |
+| `remove(projectId, requestId?)`       | `{ removedWorkspaceIds }` | 归档项目的活动工作区，并从 Paseo 中移除该项目。磁盘上的文件不会改变。  |
+| `subscribe(handler)`                  | 取消订阅函数              | 请求之后的项目更新；取消订阅会释放这项需求。初始状态由 `list()` 提供。 |
 
 显式的事件观察和清理见[事件](./events.md#follow-provider-catalog-changes)。
 

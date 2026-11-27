@@ -215,6 +215,14 @@ export interface PaseoWorkspaceHandle {
 
 export interface PaseoProjectActions {
   list(options?: PaseoProjectListOptions): Promise<PaseoProjectListResult>;
+  /** `null` restores the name derived from the project directory. */
+  rename(
+    projectId: string,
+    name: string | null,
+    requestId?: string,
+  ): Promise<{ customName: string | null }>;
+  /** Archives the project's active workspaces; files on disk are left alone. */
+  remove(projectId: string, requestId?: string): Promise<{ removedWorkspaceIds: string[] }>;
   subscribe(handler: PaseoProjectUpdateHandler): () => void;
 }
 
@@ -828,6 +836,9 @@ export function createPaseoApi(
     terminals,
     projects: {
       list: (options) => daemonClient.listProjects(options),
+      rename: (projectId, name, requestId) =>
+        daemonClient.renameProject(projectId, name, requestId),
+      remove: (projectId, requestId) => daemonClient.removeProject(projectId, requestId),
       subscribe: (handler) => {
         return subscribeEvent("project.update", (message) => {
           if (message.type === "project.update") handler(message.payload);
